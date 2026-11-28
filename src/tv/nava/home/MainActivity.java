@@ -567,7 +567,8 @@ public final class MainActivity extends Activity {
                 center(shorten(apps.get(i).label, 15), x+49, 518, 12, fg(), medium);
             }
             if (appFocus != null) {
-                focus(appFocus.left-appScroll, appFocus.top, appFocus.width(), appFocus.height(), 29);
+                outline(appFocus.left-appScroll, appFocus.top, appFocus.width(), appFocus.height(),
+                        29, color(dark ? "#8FA1FF" : "#4857CB"), 1.5f);
             }
             canvas.restore();
             if (SystemClock.uptimeMillis() < noticeUntil && screen == 0) {
@@ -808,7 +809,7 @@ public final class MainActivity extends Activity {
         private String[] quickValues(String networkStatus) {
             return new String[]{networkStatus, regions[regionIndex], "System language",
                     dark ? "Dark" : "Light", "Accessibility", "Preview clock",
-                    playlist.isEmpty() ? "Add IPTV URL" : "IPTV configured", "TV audio", "Version 1.2.0", "Power options"};
+                    playlist.isEmpty() ? "Add IPTV URL" : "IPTV configured", "TV audio", "Version 1.2.1", "Power options"};
         }
 
         private void drawSettings() {
@@ -863,7 +864,7 @@ public final class MainActivity extends Activity {
             }
             outline(highlight.left-.8f,highlight.top-.8f,highlight.width()+1.6f,highlight.height()+1.6f,
                     16,color(dark ? "#A8FFFFFF" : "#D0FFFFFF"),dark ? 1.5f : 1f);
-            text("1.2.0",777,576,10,secondary(),regular);
+            text("1.2.1",777,576,10,secondary(),regular);
             text("Back to close",982,576,10,secondary(),regular);
         }
 
@@ -1100,7 +1101,7 @@ public final class MainActivity extends Activity {
                 case 6: editPlaylist(); break;
                 case 7: open(new Intent(Settings.ACTION_SOUND_SETTINGS)); break;
                 case 8: new AlertDialog.Builder(MainActivity.this).setTitle("Nava TV")
-                        .setMessage("Version 1.2.0").setPositiveButton("OK",null).show(); break;
+                        .setMessage("Version 1.2.1").setPositiveButton("OK",null).show(); break;
                 case 9: new AlertDialog.Builder(MainActivity.this).setTitle("Power")
                         .setMessage("Use the power button on your TV remote.").setPositiveButton("OK",null).show(); break;
                 default: break;
