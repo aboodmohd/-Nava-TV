@@ -2,6 +2,14 @@
 
 Nava TV is a remote-first Android TV Home launcher. It includes an installed-app catalog, favorites, an on-screen search keyboard, light and dark appearance, and a Quick Settings panel with live volume feedback.
 
+## Screenshots
+
+![Nava TV Home with the featured app and app row](docs/images/home.webp)
+
+| Search | Quick Settings |
+| --- | --- |
+| ![Search results and the on-screen keyboard](docs/images/search.webp) | ![Quick Settings with Wi-Fi, appearance, and volume controls](docs/images/quick-settings.webp) |
+
 ## Install
 
 Download `nava-tv.apk` from [GitHub Releases](https://github.com/aboodmohd/-Nava-TV/releases). The APK supports Android 8.0 and newer. With ADB connected to your TV, run:
