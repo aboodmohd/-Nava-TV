@@ -28,8 +28,18 @@ grep -v '^#' tests/ci-toolchain.sha256 > "$manifest"
   exit 1
 }
 
-tools_version="$android_sdk/cmdline-tools/latest/source.properties"
-[[ -f "$tools_version" ]] && grep -q 'Pkg.Revision=22.0' "$tools_version" || {
+tools_version=''
+# sdkmanager installs a version-numbered directory and leaves `latest`
+# pointing at whatever the SDK image shipped, so locate the installed pinned
+# revision instead of assuming a single canonical path.
+for candidate in "$android_sdk"/cmdline-tools/*/source.properties; do
+  [[ -f "$candidate" ]] || continue
+  if grep -q 'Pkg.Revision=22.0' "$candidate"; then
+    tools_version=$candidate
+    break
+  fi
+done
+[[ -n "$tools_version" ]] || {
   printf 'Expected Android command-line tools 22.0\n' >&2
   exit 1
 }

@@ -9,9 +9,16 @@ fi
 
 sdk="${NAVA_ANDROID_SDK:-${ANDROID_HOME:-$HOME/.opt/toolchain/android-sdk}}"
 jdk="${JAVA_HOME:-${NAVA_BUILD_TOOLS:-$HOME/.local/share/nava-build}/jdk-21}"
-lint="$sdk/cmdline-tools/latest/bin/lint"
+# `latest` points at whatever the SDK image shipped; prefer the pinned 22.0
+# install so CI runs the same lint that was verified locally.
+lint=''
+for candidate in "$sdk"/cmdline-tools/*/bin/lint; do
+  [[ -x "$candidate" ]] || continue
+  lint=$candidate
+  case "$candidate" in */cmdline-tools/22.0/*) break ;; esac
+done
 platform="$sdk/platforms/android-34/android.jar"
-if [[ ! -x "$lint" || ! -f "$platform" || ! -x "$jdk/bin/javac" ]]; then
+if [[ -z "$lint" || ! -f "$platform" || ! -x "$jdk/bin/javac" ]]; then
     printf 'Set NAVA_ANDROID_SDK to an SDK with command-line tools and Platform 34, and JAVA_HOME to a JDK.\n' >&2
     exit 1
 fi
