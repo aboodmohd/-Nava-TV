@@ -1,0 +1,26 @@
+# Nava TV authorized release certificates.
+#
+# Format: <role> <sha256-fingerprint> <description>
+#
+#   role          legacy | active
+#   fingerprint   the complete 64-character lowercase SHA-256 certificate digest
+#   description   free text, required
+#
+# `./build.sh --release` accepts exactly one certificate: the `active` signer.
+# A `legacy` entry is an audit record of a retired production certificate and
+# is never accepted for a new release.
+#
+# The file fails closed. A missing file, a malformed line, a shortened or
+# non-lowercase fingerprint, more than one `active` signer, or the absence of
+# an `active` signer all stop the release build before any APK is written.
+#
+# To authorize a new production key, the repository owner generates the key
+# outside this repository, reads its complete SHA-256 fingerprint, adds one
+# `active` line below and commits that change. The private key and its
+# passwords are never committed.
+#
+# See docs/signing-key-backup.md for key generation, storage, backup and
+# recovery, and docs/publication.md for the publication sequence.
+
+legacy 1ef208230398a610d7b404c68ca61177b7cb0f3b054f8b868ba51251953ccc10 Nava TV v1.2.1 production certificate (retired)
+active c7a1a0e011949688e8a6e2733658a1b8db935e9ddd7c93034697fc16f53c0d5e Nava TV v1.3.0 production certificate
