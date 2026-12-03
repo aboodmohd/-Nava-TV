@@ -76,8 +76,10 @@ jobs:
           echo "NAVA_BUILD_TOOLS=$RUNNER_TEMP/nava-build" >> "$GITHUB_ENV"
           echo "NAVA_ANDROID_SDK=$ANDROID_HOME" >> "$GITHUB_ENV"
       - name: Verify tool fingerprints
-        run: ./tests/ci-toolchain.sh
-      - run: ./tests/api-lint.sh build/compatibility-lint.xml
+        # This job arranges only the JDK: api-lint.sh takes the SDK path and the
+        # platform from NAVA_ANDROID_SDK, so the build-tool fingerprints are
+        # asserted by build-and-isolation, which arranges the full local layout.
+        run: ./tests/api-lint.sh build/compatibility-lint.xml
 
   build-and-isolation:
     name: Development builds, manifest, signing and artifact gates

@@ -4,7 +4,9 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 
 sdk="${NAVA_BUILD_TOOLS:-$HOME/.local/share/nava-build}"
-url=${NAVA_R8_URL:-https://repo1.maven.org/maven2/com/android/tools/r8/8.13.17/r8-8.13.17.jar}
+# Google's Maven repository is the publishing home of com.android.tools; the
+# Central copy of 8.13.17 has since been removed, so pin the source here.
+url=${NAVA_R8_URL:-https://maven.google.com/com/android/tools/r8/8.13.17/r8-8.13.17.jar}
 expected=$(awk '$2 == "r8.jar" { print $1 }' tests/ci-toolchain.sha256)
 [[ -n "$expected" ]] || { printf 'No pinned r8.jar hash\n' >&2; exit 1; }
 
