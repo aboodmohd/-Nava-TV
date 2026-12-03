@@ -1,9 +1,8 @@
 name: Verification matrix
 
-# Prepared for the project owner. This workflow has NOT been executed by
-# GitHub. The same commands were run locally; see docs/launcher-phase6.md for
-# the locally verified results. No publish, tag, release or deployment job is
-# defined here, and no secrets are used.
+# Runs the same verification commands that were run locally before the release;
+# see docs/launcher-phase6.md for the locally verified results. No publish, tag,
+# release or deployment job is defined here, and no secrets are used.
 #
 # Third-party actions are pinned to immutable commit SHAs. The version each
 # SHA corresponds to is noted beside it.
@@ -31,7 +30,7 @@ env:
 
 jobs:
   jvm-regressions:
-    name: Java regressions and preferences
+    name: Java regressions and version consistency
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
@@ -44,10 +43,11 @@ jobs:
           mkdir -p "$RUNNER_TEMP/nava-build"
           ln -s "$JAVA_HOME" "$RUNNER_TEMP/nava-build/jdk-21"
           echo "NAVA_BUILD_TOOLS=$RUNNER_TEMP/nava-build" >> "$GITHUB_ENV"
-      - name: Verify tool fingerprints
-        run: ./tests/ci-toolchain.sh
+      # The Android build-tool fingerprints are asserted by the two jobs that
+      # arrange the full local layout. This job compiles the pure Java rules
+      # and greps the version metadata, so it needs only the JDK, which
+      # actions/setup-java already pins to the same version.
       - run: ./tests/unit.sh
-      - run: ./tests/preferences-store.sh
       - name: Verify version consistency
         run: ./tests/version-consistency.sh
 
@@ -61,8 +61,25 @@ jobs:
           distribution: zulu
           java-version: ${{ env.NAVA_JAVA_VERSION }}
       - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+        with:
+          # The action's default package list requests the legacy `tools`
+          # package, which was removed from the SDK repository, so the action
+          # fails before any test runs. The packages this job needs are
+          # installed with pinned revisions in the next step.
+          packages: platform-tools
       - name: Install pinned Android packages
         run: sdkmanager --install "cmdline-tools;22.0" "platforms;android-34"
+      - name: Point cmdline-tools/latest at the pinned revision
+        # sdkmanager installs a versioned cmdline-tools directory but never
+        # repoints `latest`. api-lint.sh reads lint from cmdline-tools/latest
+        # and ci-toolchain.sh asserts the pinned revision there, so the link is
+        # created explicitly.
+        run: |
+          set -euo pipefail
+          link="$ANDROID_HOME/cmdline-tools/latest"
+          if [ -L "$link" ]; then rm -f "$link"; fi
+          [ -e "$link" ] || ln -s 22.0 "$link"
+          grep -q 'Pkg.Revision=22.0' "$link/source.properties"
       - name: Arrange local build layout
         run: |
           mkdir -p "$RUNNER_TEMP/nava-build"
@@ -83,8 +100,22 @@ jobs:
           distribution: zulu
           java-version: ${{ env.NAVA_JAVA_VERSION }}
       - uses: android-actions/setup-android@9fc6c4e9069bf8d3d10b2204b1fb8f6ef7065407 # v3
+        with:
+          # Same removed-package problem as the compatibility-lint job: the
+          # action's default list requests the legacy `tools` package.
+          packages: platform-tools
       - name: Install pinned Android packages
         run: sdkmanager --install "cmdline-tools;22.0" "platforms;android-34" "build-tools;${NAVA_BUILD_TOOLS_ABI}"
+      - name: Point cmdline-tools/latest at the pinned revision
+        # See the compatibility-lint job: sdkmanager leaves `latest` pointing at
+        # whatever the runner image provided, and ci-toolchain.sh asserts the
+        # pinned revision there.
+        run: |
+          set -euo pipefail
+          link="$ANDROID_HOME/cmdline-tools/latest"
+          if [ -L "$link" ]; then rm -f "$link"; fi
+          [ -e "$link" ] || ln -s 22.0 "$link"
+          grep -q 'Pkg.Revision=22.0' "$link/source.properties"
       - name: Arrange local build layout
         run: |
           mkdir -p "$RUNNER_TEMP/nava-build"
@@ -99,6 +130,10 @@ jobs:
         run: ./tests/ci-toolchain.sh
       - name: Build isolation, manifest and signature checks
         run: ./tests/build-isolation.sh
+      - name: Preference schema regression
+        # preferences-store.sh compiles against android.jar, so it belongs to
+        # this job, which arranges the Android platform, not the JVM-only job.
+        run: ./tests/preferences-store.sh
       - name: Release certificate authorization matrix
         run: ./tests/signing-policy.sh
 
@@ -107,9 +142,24 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
-      - name: Install ImageMagick
+      - name: Install pinned ImageMagick 7
+        # The ubuntu-24.04 `imagemagick` package is ImageMagick 6: it provides
+        # no `magick` entry point and reports a different metric format from the
+        # ImageMagick 7 the harness was verified against. A GitHub release asset
+        # is immutable, so its SHA-256 is a real integrity gate.
         run: |
-          sudo apt-get update
-          sudo apt-get install -y imagemagick
-          magick -version
+          set -euo pipefail
+          version=7.1.2-36
+          asset="ImageMagick-${version}-x86_64.AppImage"
+          expected=68cca0053a8f82206e72400014f32f4b654e9807f45928a2325a1d14d695fb3a
+          url="https://github.com/ImageMagick/ImageMagick/releases/download/${version}/${asset}"
+          curl -fsSL --retry 3 --connect-timeout 20 "$url" -o "$RUNNER_TEMP/$asset"
+          echo "$expected  $RUNNER_TEMP/$asset" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/$asset"
+          # An AppImage needs a FUSE mount to run, which the runner has not;
+          # extracting it in place avoids FUSE entirely.
+          ( cd "$RUNNER_TEMP" && "./$asset" --appimage-extract >/dev/null )
+          echo "$RUNNER_TEMP/squashfs-root/usr/bin" >> "$GITHUB_PATH"
+      - name: Confirm the harness toolchain
+        run: magick -version
       - run: ./tests/ci-visual-fixtures.sh
