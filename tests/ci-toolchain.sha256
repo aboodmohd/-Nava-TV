@@ -1,0 +1,15 @@
+# Pinned local build-tool fingerprints for the verification jobs.
+# Versions in use on 2026-12-03:
+#   Zulu JDK 21.0.6+7 (Java 21 LTS)
+#   Android command-line tools 22.0
+#   Android build tools 34.0.0
+#   Android platform 34 revision 3
+#   R8 / D8 8.13.17 (Maven Central)
+# These hashes cover the binaries the repository scripts execute. The owner must
+# re-confirm them whenever a tool archive is replaced, and should pin the
+# upstream action to a commit SHA before trusting a hosted run.
+760aa057e89e3940c3e944e6bec61eda864ade42fd9c0a3113735e329657705f  android-14/aapt2
+b47549e373b895ce6ca620d0c7887e674d9615ffa837a86ac601dcfd04adb0f0  android-14/apksigner
+f3d6af57b3fed5759de2b6dd9c8cc8ecd16d4b35a2c363d7250a7bb0cd97a089  android-14/zipalign
+d31fd0dc751d48740009cdd9a485126acb1d0d14c59b9f05579479940f4adf74  r8.jar
+6cea1df3efb77103ac3e2beb9bf4718964b0e0869ab16d39d29d5cbae1c147ad  android-34/android.jar
